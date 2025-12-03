@@ -1,0 +1,32 @@
+services:                        # Определение списка сервисов (контейнеров), которые будут запускаться
+
+  db:                            # Имя сервиса MySQL (используется как DNS-имя внутри сети Docker)
+    image: mysql:8.0             # Образ MySQL версии 8.0 из Docker Hub
+    container_name: mysql_doclad # Явное имя контейнера (чтобы не создавать автоматически <папка>_db_1)
+    restart: unless-stopped      # Автоматический перезапуск, пока контейнер явно не остановлен
+    environment:                 # Переменные окружения, используемые MySQL при инициализации
+     MYSQL_ROOT_PASSWORD: root   # Пароль для пользователя root (администратор MySQL)
+     MYSQL_DATABASE: Doclad      # База данных, которая создастся автоматически при первом запуске
+     MYSQL_USER: AlexandPavel    # Пользователь MySQL, который будет создан автоматически
+     MYSQL_PASSWORD: 1234        # Пароль для пользователя AlexandPavel
+
+    ports:
+      - "3306:3306"              # Проброс порта: хост 3306 → контейнер 3306 (доступ к MySQL с ПК)
+    volumes:
+      - db_data:/var/lib/mysql   # Volume для хранения данных MySQL (персистентность между перезапусками)
+      
+  phpmyadmin:                    # Сервис интерфейса phpMyAdmin
+    image: phpmyadmin/phpmyadmin:latest  # Готовый официальный образ phpMyAdmin
+    container_name: phpmyadmin_doclad    # Имя контейнера phpMyAdmin
+    restart: unless-stopped      # Автоматический перезапуск
+    environment:                 # Переменные окружения phpMyAdmin
+      PMA_HOST: db               # Хост MySQL — имя сервиса "db" (DNS внутри Docker)
+      PMA_USER: root             # Логин для входа в MySQL по умолчанию
+      PMA_PASSWORD: root         # Пароль root, тот же что в MySQL
+    ports:
+      - "8080:80"                # Проброс порта: хост 8080 → контейнер 80 (доступ к phpMyAdmin через браузер)
+    depends_on:
+      - db                       # phpMyAdmin стартует только после запуска MySQL
+
+volumes:
+  db_data:                       # Объявление именованного volume для хранения данных MySQL
